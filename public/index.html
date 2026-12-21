@@ -72,7 +72,7 @@
         <div><label>Tipo</label>
           <select name="type"><option>Conferencia</option><option>Marketing</option><option>Taller</option><option>Webinar</option><option>Networking</option><option>Otro</option></select></div>
         <div><label>Fecha</label><input type="date" name="date"></div>
-        <div><label>Lugar</label><input name="location"></div>
+        <div><label>Lugar <a href="#" id="mapBtn" style="color:var(--acc);text-decoration:none">📍 Abrir en Google Maps</a></label><input name="location" placeholder="Ej. Centro de Convenciones, CDMX"></div>
         <div><label>Cupo (0 = sin límite)</label><input type="number" name="capacity" min="0" value="0"></div>
         <div class="row"><button class="btn">Guardar</button><button type="button" class="btn sec hide" id="evCancel">Cancelar</button></div>
       </form>
@@ -146,6 +146,13 @@ function flash(text, ok = true) {
   clearTimeout(flash.t); flash.t = setTimeout(() => $('#flash').innerHTML = '', 4000);
 }
 
+const mapsUrl = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+$("#mapBtn").onclick = (ev) => {
+  ev.preventDefault();
+  const q = $("#evForm").elements.location.value.trim();
+  window.open(q ? mapsUrl(q) : "https://www.google.com/maps", "_blank", "noopener");
+};
+
 // Navegación
 document.querySelectorAll('nav button').forEach((b) => b.onclick = () => show(b.dataset.v));
 function show(v) {
@@ -159,7 +166,7 @@ async function loadEvents() {
   events = await api('/api/events');
   if (!events.find((e) => e.id === current)) current = events[0]?.id ?? null;
   $('#evBody').innerHTML = events.map((e) => `<tr>
-    <td><b>${esc(e.name)}</b><br><span class="pill">${esc(e.type)}</span></td><td>${esc(e.date)}</td><td>${esc(e.location)}</td>
+    <td><b>${esc(e.name)}</b><br><span class="pill">${esc(e.type)}</span></td><td>${esc(e.date)}</td><td>${e.location ? `<a href="${mapsUrl(e.location)}" target="_blank" rel="noopener" style="color:var(--acc)">📍 ${esc(e.location)}</a>` : ""}</td>
     <td>${e.registered}${e.capacity ? ' / ' + e.capacity : ''}</td><td>${e.checked_in}</td>
     <td style="white-space:nowrap"><button class="btn sec sm" onclick="editEv(${e.id})">Editar</button>
     <button class="btn bad sm" onclick="delEv(${e.id})">Borrar</button></td></tr>`).join('') || '<tr><td colspan="6" class="mute">Aún no hay eventos.</td></tr>';
